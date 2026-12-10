@@ -8,6 +8,7 @@ import com.teststeps.thekla4j.http.spp.HttpOptions;
 import com.teststeps.thekla4j.http.spp.Request;
 import io.vavr.control.Either;
 import io.vavr.control.Try;
+import java.net.Authenticator;
 import java.net.http.HttpClient;
 import java.security.cert.X509Certificate;
 import java.util.function.Function;
@@ -38,6 +39,12 @@ public class JavaNetHttpClient implements com.teststeps.thekla4j.http.core.HttpC
   private JavaNetHttpClient(HttpOptions opts) {
     this.httpClientBuilder = HttpClient.newBuilder();
     this.clientHttpOptions = opts;
+
+    // unlike HttpURLConnection, java.net.http.HttpClient does not use the default authenticator on its own,
+    // so a proxy that asks for credentials (e.g. set up by a sandbox) would answer every request with 407
+    if (Authenticator.getDefault() != null) {
+      httpClientBuilder.authenticator(Authenticator.getDefault());
+    }
   }
 
   @Override
